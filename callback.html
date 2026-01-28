@@ -1,0 +1,24 @@
+<!doctype html>
+<html>
+<head><meta charset="utf-8"><title>Auth callback</title></head>
+<body>
+<script>
+(() => {
+  // Works for hash-based tokens: #access_token=...&expires_in=...
+  const hash = new URLSearchParams(location.hash.replace(/^#/, ""));
+  const token = hash.get("access_token");
+  const expiresIn = Number(hash.get("expires_in") || "0");
+  const msg = {
+    type: "ACC_AUTH_TOKEN",
+    access_token: token,
+    expires_at: Date.now() + (expiresIn * 1000)
+  };
+
+  try {
+    if (window.opener) window.opener.postMessage(msg, "*");
+  } catch (e) {}
+  window.close();
+})();
+</script>
+</body>
+</html>
